@@ -1,0 +1,28 @@
+{
+  "name": "age-proof",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:netlify": "netlify dev",
+    "build": "vite build",
+    "test": "node --test --test-force-exit",
+    "setup:local": "node scripts/setup-local.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "11.1.12",
+    "circomlibjs": "0.1.7",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "snarkjs": "0.7.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "5.1.1",
+    "netlify-cli": "23.12.1",
+    "vite": "7.3.1"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
