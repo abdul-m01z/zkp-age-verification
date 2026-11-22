@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.netlify/
+.env
+.env.*
+!.env.example
+.agents/
+.playwright/
+AGENTS.md
+*.docx
+02-protocol-lab.png
+
+.playwright-cli/
+docs/presentation.pptx
