@@ -8,7 +8,9 @@ Age Proof is a CS-3002 Information Security project demonstrating a zero-knowled
 
 [Live site](https://zkp-age-verification.netlify.app) · [Technical report](docs/technical-report.pdf) · [Circuit documentation](circuits/README.md)
 
-The screenshots show a local Netlify Dev browser session. Production configuration is pending Chrome dashboard sign-in.
+The screenshots show a local Netlify Dev browser session. The live site is public; a production adult proof and access check succeeded, and replay of its challenge was rejected.
+
+Netlify builds production from GitHub `main`. Pull-request previews and additional branch deploys are disabled.
 
 Eligibility begins at 00:00 UTC on the day after the 21st birthday. On the birthday itself, access is denied. Dates and the cutoff use UTC; leap-day handling follows the server's date policy and is covered by the tests.
 
