@@ -10,7 +10,7 @@ Age Proof is a CS-3002 Information Security project demonstrating a zero-knowled
 
 The screenshots show a local Netlify Dev browser session. The live site is public; a production adult proof and access check succeeded, and replay of its challenge was rejected.
 
-Netlify builds production from GitHub `main`. Pull-request previews and additional branch deploys are disabled.
+Pushes to GitHub `main` trigger the Netlify production build. Netlify runs `npm run build`, publishes `dist`, and deploys the endpoints in `netlify/functions`. Pull-request previews and additional branch deploys are disabled.
 
 Eligibility begins at 00:00 UTC on the day after the 21st birthday. On the birthday itself, access is denied. Dates and the cutoff use UTC; leap-day handling follows the server's date policy and is covered by the tests.
 
