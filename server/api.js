@@ -36,6 +36,17 @@ export function cutoffFor(now = new Date()) {
   return formatDate(candidate);
 }
 function dateFromString(value) { return new Date(Date.UTC(Number(value.slice(0, 4)), Number(value.slice(4, 6)) - 1, Number(value.slice(6, 8)))); }
+function fictionalBirthdate(body, today) {
+  if (body.profile === 'custom') {
+    if (!keysAre(body, ['profile', 'birthdate']) || typeof body.birthdate !== 'string' || !/^[1-9]\d{3}-\d{2}-\d{2}$/.test(body.birthdate)) return null;
+    const date = body.birthdate.replaceAll('-', '');
+    return formatDate(dateFromString(date)) === date && date <= formatDate(today) ? date : null;
+  }
+  if (!keysAre(body, ['profile']) || !['adult', 'underage', 'boundary'].includes(body.profile)) return null;
+  const date = dateFromString(cutoffFor(today));
+  date.setUTCDate(date.getUTCDate() + (body.profile === 'underage' ? 731 : body.profile === 'adult' ? -1826 : 1));
+  return formatDate(date);
+}
 function publicKey() { return createPublicKey({ key: Buffer.from(process.env.AGE_ISSUER_PUBLIC_KEY || '', 'base64'), format: 'der', type: 'spki' }); }
 function keyId(key) { return createHash('sha256').update(key.export({ format: 'der', type: 'spki' })).digest('base64url'); }
 const credentialMessage = c => Buffer.from(JSON.stringify(['age-proof:credential:v1', c.commitment, c.keyId, c.expiresAt]));
@@ -67,10 +78,9 @@ export async function handle(route, event, overrides = {}) {
     if (method(event) !== 'POST') return fail(405, 'METHOD_NOT_ALLOWED', 'Method not allowed.');
     const body = bodyOf(event); if (!body) return fail(400, 'INVALID_REQUEST', 'Invalid request.');
     if (route === 'issue') {
-      if (!keysAre(body, ['profile']) || !['adult', 'underage', 'boundary'].includes(body.profile)) return fail(400, 'INVALID_REQUEST', 'Invalid request.');
-      const cutoff = cutoffFor(new Date(now)); const date = dateFromString(cutoff);
-      date.setUTCDate(date.getUTCDate() + (body.profile === 'underage' ? 731 : body.profile === 'adult' ? -1826 : 1));
-      const birthdate = formatDate(date), salt = randomField(), commitment = await poseidon(birthdate, salt);
+      const birthdate = fictionalBirthdate(body, new Date(now));
+      if (!birthdate) return fail(400, 'INVALID_REQUEST', 'Choose a valid birthday that is today or earlier.');
+      const salt = randomField(), commitment = await poseidon(birthdate, salt);
       const key = publicKey(), privateKey = createPrivateKey({ key: Buffer.from(process.env.AGE_ISSUER_PRIVATE_KEY || '', 'base64'), format: 'der', type: 'pkcs8' });
       const credential = { commitment, keyId: keyId(key), expiresAt: now + 15 * 60_000 };
       credential.signature = sign(null, credentialMessage(credential), privateKey).toString('base64url');

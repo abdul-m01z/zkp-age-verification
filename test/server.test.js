@@ -19,10 +19,18 @@ test('UTC cutoff is the day after the 21st birthday, including leap days', () =>
 test('issue, challenge, proof, replay and protected access', async () => {
   assert.equal((await handle('access', event({}, 'GET'), { now })).statusCode, 401);
   assert.equal((await handle('issue', event({ profile: 'invalid' }), { now })).statusCode, 400);
+  for (const birthdate of ['2003-02-29', '2025-03-03', '20040229']) {
+    assert.equal((await handle('issue', event({ profile: 'custom', birthdate }), { now })).statusCode, 400);
+  }
+  assert.equal((await handle('issue', event({ profile: 'adult', birthdate: '2004-02-29' }), { now })).statusCode, 400);
   assert.equal((await handle('challenge', { ...event({}), body: '{' }, { now })).statusCode, 400);
-  const issued = json(await handle('issue', event({ profile: 'adult' }), { now }));
+  const adult = json(await handle('issue', event({ profile: 'adult' }), { now }));
+  const custom = await handle('issue', event({ profile: 'custom', birthdate: '2004-02-29' }), { now });
+  assert.equal(custom.statusCode, 200);
+  const issued = json(custom);
+  assert.equal(issued.birthdate, '20040229');
   const underage = json(await handle('issue', event({ profile: 'underage' }), { now }));
-  assert.ok(issued.birthdate < '20040301');
+  assert.ok(adult.birthdate < '20040301');
   const boundary = json(await handle('issue', event({ profile: 'boundary' }), { now }));
   assert.equal(boundary.birthdate, '20040302');
   assert.ok(underage.birthdate > boundary.birthdate);
