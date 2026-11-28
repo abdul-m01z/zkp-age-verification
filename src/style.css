@@ -166,7 +166,7 @@ input[type='radio'], input[type='checkbox'] { margin: 0; accent-color: var(--lim
   width: 100%;
   z-index: 1;
   pointer-events: none;
-  animation: travel 1020ms cubic-bezier(.29,.05,.26,1) 130ms both;
+  animation: travel 2800ms cubic-bezier(.29,.05,.26,1) 130ms infinite both;
 }
 .packet {
   display: flex;
@@ -186,10 +186,10 @@ input[type='radio'], input[type='checkbox'] { margin: 0; accent-color: var(--lim
 .packet code { border-left: 1px solid #67823b; padding-left: 6px; font: 10px/1 var(--code); }
 @keyframes travel {
   0% { transform: translate3d(var(--from), 12px, 0); opacity: 0; }
-  14% { opacity: 1; }
-  50% { transform: translate3d(calc((var(--from) + var(--to)) / 2), -9px, 0); opacity: 1; }
-  83% { opacity: 1; }
-  100% { transform: translate3d(var(--to), 10px, 0); opacity: 0; }
+  5% { opacity: 1; }
+  19% { transform: translate3d(calc((var(--from) + var(--to)) / 2), -9px, 0); opacity: 1; }
+  32% { opacity: 1; }
+  39%, 100% { transform: translate3d(var(--to), 10px, 0); opacity: 0; }
 }
 
 dialog { color: var(--ink); padding: 0; background: #102039; border: 0; }
@@ -353,4 +353,5 @@ dialog::backdrop { background: #070d1bd4; animation: backdrop-in 480ms ease both
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::backdrop { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  .packet-route { animation-iteration-count: 1; }
 }
